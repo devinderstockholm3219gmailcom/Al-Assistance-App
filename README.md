@@ -1,73 +1,45 @@
-# React + TypeScript + Vite
+📘 AI Study Quiz – React + TypeScript SPA
+A modern Single Page Application (SPA) built with React, TypeScript, and Vite that allows users to:
+• Paste study notes
+• Generate quizzes using Google Gemini API
+• Preview and save quizzes
+• View quizzes in their profile
+• Take quizzes interactively
+• Track correct answers
+This project was developed as part of the Ramverk och Komponentbaserad Utveckling examination.
+---
+🚀 Features
+🔹 AI‑Powered Quiz Generation
+Users can paste any study notes, and the app generates a structured multiple‑choice quiz using the Gemini REST API.
+🔹 Interactive Quiz Taking
+Users can select answers, check results, and see correct/wrong answers visually.
+🔹 User Profile & Saved Quizzes
+Quizzes are stored in global state (via custom useAuth hook) and displayed in the profile page.
+🔹 Clean Component Architecture
+Reusable components such as:
+• <Card />
+• <Button />
+• <QuizCard />
+🔹 Custom Hook
+useQuizGenerator() handles:
+• API calls
+• Loading state
+• Parsing logic
+• Error handling
+🔹 Routing
+Built with React Router, including:
+• /study
+• /profile
+• /quiz/:id
+• /login
+• /signup
+🔹 TypeScript Everywhere
+All components, hooks, and data structures are fully typed.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Installation & Setup.
+1. Clone the repo.
+2. Install dependencies(npm install)
+3. Add your ".env" file (VITE_GEMINI_API_KEY=your_api_key_here )
+4. Run the app(npm run dev)
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Iam still building The App.

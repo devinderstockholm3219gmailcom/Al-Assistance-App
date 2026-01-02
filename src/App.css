@@ -1,0 +1,84 @@
+@import "./styles/theme.css";
+@import "./styles/animations.css";
+
+/* ROOT APP CONTAINER */
+#root {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  text-align: left;
+}
+
+/* GLOBAL UTILITY CLASSES */
+.text-center {
+  text-align: center;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.grid {
+  display: grid;
+}
+
+.fade-in {
+  animation: fadeIn 0.6s ease forwards;
+}
+
+/* REMOVE OLD VITE LOGO STYLES */
+.logo,
+.logo:hover,
+.logo.react:hover {
+  all: unset;
+}
+
+/* REMOVE UNUSED CARD OVERRIDE */
+.card {
+  padding: 0;
+}
+
+/* OPTIONAL: GLOBAL PAGE SPACING */
+.page-section {
+  margin-bottom: var(--space-6);
+}
+
+/* Breakpoints */
+@media (max-width: 768px) {
+  :root {
+    --space-7: 2rem;
+    --space-6: 1.5rem;
+    --space-5: 1.25rem;
+    --space-4: 1rem;
+    --space-3: 0.75rem;
+    --space-2: 0.5rem;
+    --space-1: 0.25rem;
+
+    --radius-lg: 0.75rem;
+  }
+
+  /* Root container */
+  #root {
+    padding: var(--space-4);
+  }
+
+  /* Typography */
+  h1 {
+    font-size: 1.6rem;
+  }
+  h2 {
+    font-size: 1.3rem;
+  }
+  h3 {
+    font-size: 1.1rem;
+  }
+  p, span, label {
+    font-size: 0.95rem;
+  }
+}

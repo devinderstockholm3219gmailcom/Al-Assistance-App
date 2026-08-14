@@ -2,6 +2,7 @@ import { createContext, useState, useEffect, type ReactNode } from 'react';
 import { toast } from 'react-toastify';
 import type { User, NewQuiz, Quiz, SavedQuizResult, AuthContextType } from '../types';
 import * as storage from '../utils/storage.ts';
+import { hashPassword, verifyPassword } from '../utils/passwordHash.ts';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -23,19 +24,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = (email: string, password: string): boolean => {
+  const login = async (email: string, password: string): Promise<boolean> => {
     const foundUser = storage.findUserByEmail(email);
-    
+
     if (!foundUser) {
       toast.error('User not found');
       return false;
     }
-    
-    if (foundUser.password !== password) {
+
+    if (!(await verifyPassword(password, foundUser.password))) {
       toast.error('Invalid password');
       return false;
     }
-    
+
     setUser(foundUser);
     setIsAuthenticated(true);
     storage.setCurrentUser(foundUser.id);
@@ -43,9 +44,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
-  const signup = (name: string, email: string, password: string): boolean => {
+  const signup = async (name: string, email: string, password: string): Promise<boolean> => {
     const existingUser = storage.findUserByEmail(email);
-    
+
     if (existingUser) {
       toast.error('Email already exists');
       return false;
@@ -55,12 +56,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       id: Date.now(),
       name,
       email,
-      password,
+      password: await hashPassword(password),
       quizzes: [],
       createdQuizzes: [],
       settings: { theme: 'light' }
     };
-    
+
     storage.addUser(newUser);
     setUser(newUser);
     setIsAuthenticated(true);

@@ -1,71 +1,163 @@
-🚀 See DevQuiz in Action: The Full User Journey
-<img width="1440" height="777" alt="Screenshot 2026-01-06 at 20 42 26" src="https://github.com/user-attachments/assets/c99a9dd9-0b9c-4866-8489-70179f520c85" />
-<img width="1440" height="778" alt="Screenshot 2026-01-06 at 20 41 28" src="https://github.com/user-attachments/assets/e8a42ee3-a1af-4859-a10f-6873c42b6a03" />
-<img width="1440" height="778" alt="Screenshot 2026-01-06 at 20 40 24" src="https://github.com/user-attachments/assets/1ba335f0-4c39-486e-9d02-2f505ef3afca" />
-<img width="2830" height="3943" alt="SCR-20260106-sagl" src="https://github.com/user-attachments/assets/eee1f476-6c03-4062-b313-e782a7dee94c" />
-<img width="2826" height="3149" alt="SCR-20260106-rzwd" src="https://github.com/user-attachments/assets/4dfea6ea-c26d-47d8-8ba2-87bdb7d37c3a" />
-<img width="1414" height="1714" alt="SCR-20260106-rzor" src="https://github.com/user-attachments/assets/17fc9ae4-3410-4660-bbda-6d2e1b8ab2ea" />
-# DevQuiz: Our First Big React Project! 🚀
+<div align="center">
 
-https://github.com/darunbjork/DevQuiz
+# DevQuiz
 
-Hey there! 👋 We're super excited to share DevQuiz, our project for learning and testing our knowledge on various topics, especially with a cool AI twist! We poured a lot of effort (and maybe a few late nights 😅) into making this happen.
+**Paste your notes, get a graded multiple-choice quiz back — powered by a real call to Gemini, parsed by hand.**
 
-## What is DevQuiz?
+[![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-rolldown-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Gemini](https://img.shields.io/badge/Gemini-2.5--flash-8E75B2?logo=googlegemini&logoColor=white)](https://ai.google.dev)
+[![React Router](https://img.shields.io/badge/React_Router-7-CA4245?logo=reactrouter&logoColor=white)](https://reactrouter.com)
 
-DevQuiz is a web application where users can:
+</div>
 
-*   **Study with AI:** Input your study notes, and our awesome AI (powered by Gemini) will generate a multiple-choice quiz for you! How cool is that? ✨
-*   **Take Quizzes:** Test your knowledge on AI-generated quizzes.
-*   **Track Progress:** See your quiz history, performance analytics, and manage your created quizzes all in one place.
-*   **Dark Mode Toggle:** Because who doesn't love dark mode? 😎 We worked hard to make sure it looks good everywhere!
+---
 
-## Our Journey & What We Learned 🛠️
+> [!NOTE]
+> This is a client-only learning project — no backend. Auth, storage, and the
+> AI call all happen in the browser. Passwords are hashed client-side
+> (PBKDF2 via the Web Crypto API, not stored raw) and `.env` is gitignored,
+> but see [Status](#status) for what's still inherent to having no server —
+> there's no session to actually enforce, and the Gemini key still ships
+> inside the client bundle.
 
-Building DevQuiz was an amazing learning experience! Here are some of the things we tackled and some of the "aha!" moments we had:
+## What it does
 
-*   **React & TypeScript:** This project really pushed us to get comfortable with React hooks, components, and the power of TypeScript for type-safety. Sometimes TypeScript felt like a strict teacher, but it definitely saved us from some silly bugs!
-*   **Routing (React Router DOM):** Setting up navigation and protected routes was a fun challenge. We learned how to make sure only logged-in users could access certain parts of the app.
-*   **State Management:** Keeping track of user data, quiz questions, and scores across different components was tricky. We got a lot of practice with `useState` and `useContext`.
-*   **AI Integration (Gemini API):** Connecting to the Gemini API was probably the most exciting part! We learned how to send prompts and parse the AI's responses to create dynamic content. Getting the prompt *just right* was an art form!
-*   **Styling with CSS Variables & Dark Mode:** Making the app look good in both light and dark modes, and ensuring everything was readable, taught us a lot about CSS variables and responsive design. We had a few head-scratchers trying to get colours just right in dark mode, but we got there! 💪
-*   **Debugging (Oh, the Debugging!):** We spent a good amount of time with `console.log` and the browser's developer tools. Learning to understand error messages and trace problems was a huge skill we sharpened.
-*   **Git & GitHub:** Collaborating (even just with ourselves!) using Git commands like `add`, `commit`, `branch`, and `checkout` became second nature. We even learned about `git stash` the hard way! 
+DevQuiz turns raw study notes into a 5-question multiple-choice quiz. You
+paste text, it sends a hand-written prompt straight to the **Gemini
+2.5-flash** API from the browser, and a small regex-based parser turns the
+model's plain-text reply into structured question objects the rest of the
+app can render, grade, and store. There's also a fully manual quiz builder
+for people who'd rather write their own questions, and a results view with a
+recharts-powered accuracy breakdown. The interesting part isn't the AI call
+itself — it's that the whole pipeline (prompt → free-text response → parsed
+UI state) has no backend to fall back on, so the parser has to be defensive
+about a model that doesn't always follow instructions.
 
-## Future Ideas (If we had more time!) 💡
+## How it works
 
-*   **More Quiz Customisation:** Allow users to specify quiz difficulty, question types (true/false, fill-in-the-blank), or number of questions.
-*   **Quiz Sharing:** Let users share their AI-generated quizzes with friends.
-*   **Flashcards:** Integrate a flashcard feature for active recall.
-*   **User Avatars/Personalisation:** Make the profile page even more customizable.
-*   
+<!-- prettier-ignore -->
+```mermaid
+sequenceDiagram
+    actor User
+    participant Study as Study.tsx
+    participant Gemini as Gemini API
+    participant Parser as parseQuizText()
+    participant Auth as AuthContext
+    participant LS as localStorage
 
+    User->>Study: paste notes, click "Generate Quiz"
+    Study->>Study: build detailedPrompt (fixed Q/A/Correct format)
+    Study->>Gemini: POST generateContent (VITE_GEMINI_API_KEY in URL)
+    Gemini-->>Study: free-text response
+    Study->>Parser: split on /(Q\d+:)/ and extract A-D + "Correct: X"
+    Parser-->>Study: QuizQuestion[]
+    alt parse produced 0 questions
+        Study-->>User: toast "Failed to parse AI response"
+    else parsed OK
+        Study-->>User: render editable question preview
+        User->>Study: click "Save AI Quiz"
+        Study->>Auth: addCreatedQuiz(quizData)
+        Auth->>LS: persist under current user
+        User->>Auth: take quiz, submit answers
+        Auth->>LS: persist score + per-question results
+    end
+```
 
-## Technicality and Tradeoffs
-* - When we built this project, we had to make a series of technical choices, and our goal was always to find a balance between structure and simplicity. We chose React with TypeScript because it gave us stability and made the code easier to reason about. For the global state, the Context API was more than enough for the size of this app — bringing in Redux would have added unnecessary complexity. We used LocalStorage so we could focus fully on the frontend without having to build a backend, and CSS variables became the foundation of our small design system with full light/dark theme support. Tailwind felt messy and hard to read.  For testing, we went with Vitest and React Testing Library because it’s fast, modern, and very easy to work with. Of course, there were trade‑offs: Context can get heavy in larger applications, LocalStorage isn’t secure, we could have written more tests, and a real backend would have made the app more realistic and scalable. However, for this project, these choices felt right and provided a good balance between functionality, learning, and development speed. We are forced to use AI in fixing AI response issues, and we have some design problems that are becoming problematic. Therefore, we use AI with a smart set, allowing us to understand what's happening and why we are using it.
+The prompt asks Gemini for an exact `Q1: … A) … B) … Correct: A` layout with
+no markdown and no extra text — there's no JSON mode or function calling
+involved, just a plain-text contract the parser trusts and falls back to an
+error toast if the model doesn't follow it.
 
-## How to run the project
+## Status
 
-To get DevQuiz up and running on your local machine, follow these simple steps:
+| Piece | State |
+|---|---|
+| Manual quiz builder (title, questions, options, correct answer) | done |
+| AI quiz generation — real Gemini 2.5-flash call, prompt in `Study.tsx` | done |
+| Text-format parser for the AI's response | done |
+| Quiz player — question nav, progress dots, per-question results | done |
+| Accuracy pie chart (recharts) on results | done |
+| Auth (signup/login/logout) | done — passwords hashed with PBKDF2 (100k iterations, per-user salt) via Web Crypto, not stored raw. Still no server session, so this is a client-side gate, not real access control |
+| Persistence | `localStorage`, no backend, no database |
+| Dark mode | done, per-user setting |
+| Automated tests | 1 component test (`Button.test.tsx`); Vitest + RTL configured but not used broadly |
+| API key handling | `.env` is gitignored, but `VITE_GEMINI_API_KEY` is still inlined into the built JS bundle at build time — inherent to calling a paid API with no backend, fine for a local demo, not how you'd ship a key to production |
 
-1.  **Clone the repository:**
-    ```bash
-    git clone [https://github.com/darunbjork/DevQuiz]
-    cd DevQuiz
-    ```
-2.  **Install dependencies:**
-    ```bash
-    npm install
-    ```
-3.  **Start the development server:**
-    ```bash
-    npm run dev
-    npm run test
-    npm run test:ui
-    npm run lint
-    ```
-    This will typically start the application on `http://localhost:5173` (or another available port).
+This is an honest snapshot, not a pitch: the AI call is real and does the
+work described above. Hashing the password and gitignoring `.env` close the
+two most careless gaps, but the auth is still a client-side-only gate and
+the API key is still shipped to the browser — that's what having no backend
+actually means, not something a bit of hashing fixes.
 
-4.  **Open in your browser:**
-    Navigate to the address provided by the development server (e.g., `http://localhost:5173`) in your web browser.
+## Quick start
 
+Requires Node.js and a [Gemini API key](https://ai.google.dev/).
+
+```bash
+git clone https://github.com/devinder-dev/AI-Assistant-App.git
+cd AI-Assistant-App
+
+npm install
+echo "VITE_GEMINI_API_KEY=your_key_here" > .env
+
+npm run dev        # http://localhost:5173
+```
+
+```bash
+npm run test        # Vitest
+npm run lint         # ESLint
+npm run build         # tsc + vite build
+```
+
+<details>
+<summary><b>Component & route structure</b> (click)</summary>
+
+```
+src/
+├── App.tsx                  routes + global theme wrapper
+├── contexts/
+│   ├── AuthContext.tsx       context definition + useAuth hook
+│   ├── AuthContextProvider.tsx  login/signup/quiz CRUD, all localStorage-backed
+│   └── ThemeContext.tsx      light/dark, per-user
+├── pages/
+│   ├── Home.tsx               landing
+│   ├── Login.tsx / Signup.tsx  auth forms
+│   ├── Study.tsx               AI generation: prompt, fetch, parser, save
+│   ├── CreateQuiz.tsx          manual quiz builder
+│   ├── TakeQuiz.tsx            quiz player + results + detailed breakdown
+│   └── Profile.tsx             quiz history, accuracy chart, account settings
+├── components/
+│   ├── AccuracyPieChart.tsx    recharts pie chart, correct vs incorrect
+│   ├── Navbar.tsx, Card.tsx, Button.tsx, QuizCard.tsx
+│   └── ProtectedRoute.tsx      redirects unauthenticated users to /login
+└── utils/storage.ts           thin localStorage wrapper (users, current user id)
+```
+
+Every protected route (`/profile`, `/study`, `/create-quiz`, `/take-quiz/:id`)
+goes through `ProtectedRoute`, which checks `AuthContext` and redirects to
+`/login` if there's no signed-in user — there's no server session to check
+against, so this is purely a client-side gate.
+
+</details>
+
+<details>
+<summary><b>Why these choices, and the trade-offs</b> (click)</summary>
+
+| Choice | Why | Trade-off accepted |
+|---|---|---|
+| React Context, not Redux | App is small enough that Context is plenty | Wouldn't scale past this size |
+| `localStorage`, no backend | Lets the project stay focused on the frontend | No real security or multi-device sync — hashing the password (PBKDF2) stops a casual look at localStorage from handing over the raw password, but there's still no server to actually enforce a session |
+| Plain-text prompt contract, not JSON mode | Simple to write and debug against | Parser has to defensively handle a model that ignores formatting |
+| Vite (`rolldown-vite`) | Fast dev server and build | Newer/less battle-tested than stock Vite |
+| Vitest + Testing Library | Modern, fast, easy to write against | Only wired up for one component so far — not a safety net yet |
+
+</details>
+
+<div align="center">
+
+Built as a learning project — React, TypeScript, and a first real integration
+with an LLM API.
+
+</div>

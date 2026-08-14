@@ -10,10 +10,11 @@ function Signup() {
   const auth = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    auth.signup(name, email, password);
-    navigate("/login");
+    if (await auth.signup(name, email, password)) {
+      navigate("/login");
+    }
   };
 
   return (

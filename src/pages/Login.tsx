@@ -9,10 +9,11 @@ function Login() {
   const auth = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    auth.login(email, password);
-    navigate("/profile");
+    if (await auth.login(email, password)) {
+      navigate("/profile");
+    }
   };
 
   return (
